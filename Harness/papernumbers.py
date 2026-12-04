@@ -843,6 +843,73 @@ for _v in ("for_each_field", "tie_given_count", "copy", "no_add_pointer", "bare"
     number(f"probe.B.{_v}.n2000.overload_s", "{:.2f}")(_probe("B", _v, 2000, "overload_s"))
 
 
+# ---- Added for the SCP version (2026-12-04) ---------------------------------------------
+# Three statements the EMSE text made with untagged literals now carry keys.
+
+# §7: how large the shared-overload-set ratios already are at the smallest sweep point.
+for _v in ("ovl_flat", "ovl_adl", "ovl_adl_template", "ovl_constrained", "ovl_archive",
+           "ovl_adl_per_ns", "ovl_hidden_friend", "ovl_member", "ovl_specialization"):
+    number(f"OverloadN.{_v}/ovl_unique.ratio250", "{:.2f}")(_point_ratio("OverloadN", _v, "ovl_unique", 250))
+    number(f"OverloadN.{_v}/ovl_unique.ratio500", "{:.2f}")(_point_ratio("OverloadN", _v, "ovl_unique", 500))
+
+
+def _max_rel_spread(job, arms, xs):
+    """Largest (max - min) / min of the arms' marginal times (median cost at x minus median
+    cost at x = 0) over the sweep values xs: how close curves drawn on top of each other are."""
+    def fn(an):
+        a = an[job]
+        j0 = _xi(a, 0)
+        worst = 0.0
+        for x in xs:
+            j = _xi(a, x)
+            m = [float(a.med[a.ai(arm), j] - a.med[a.ai(arm), j0]) for arm in arms]
+            worst = max(worst, (max(m) - min(m)) / min(m))
+        return {"est": worst}
+    return fn
+
+
+# Figure 4 (Appendix B): the qualified free-function call, the direct ADL call and ADL from a
+# dispatch template overlap at N = 500 and 1,000 (the EMSE text said "within 5%").
+number("OverloadN.flat_adl_adltemplate.max_rel_spread", "{:.1%}")(
+    _max_rel_spread("OverloadN", ("ovl_flat", "ovl_adl", "ovl_adl_template"), (500, 1000)))
+
+
+def _max_ci_width(job, arms, metrics, unit):
+    """Widest 95% interval of the per-struct slopes of several memory metrics and arms."""
+    def fn(an):
+        w = 0.0
+        for metric in metrics:
+            t = stats.Analysis(an[job].jd, metric)
+            for arm in arms:
+                lo, hi = t.slope(arm, unit)["ci"]
+                w = max(w, float(hi - lo))
+        return {"est": w}
+    return fn
+
+
+# §4.2, Table "ms added by each factor": per-struct front-end cost differences between arms
+# that differ in one factor, each within one job (the within-job rule of §3.6): the mechanism
+# and the formulation from S3 (FrontendIdiom), the API shape, a library's machinery and the
+# annotation query from S1 (FrontendN). Differences in ms add up where ratios do not.
+for _job, _a, _b in (("FrontendIdiom", "reflect_array", "p1061"),       # mechanism, cheaper formulation
+                     ("FrontendIdiom", "reflect_plain", "reflect_array"),  # formulation: array -> span
+                     ("FrontendIdiom", "reflect_plain", "p1061"),       # mechanism + formulation
+                     ("FrontendIdiom", "p1061", "manual_unique"),       # pack against hand-written
+                     ("FrontendN", "reflect_visit", "reflect_plain"),   # API shape, P2996
+                     ("FrontendN", "p1061_visit", "p1061"),             # API shape, P1061
+                     ("FrontendN", "pfr", "p1061_visit"),               # Boost.PFR's machinery
+                     ("FrontendN", "reflect", "reflect_plain"),         # annotation query
+                     ("FrontendN", "reflect_plain", "p1061")):          # mechanism + formulation, S1
+    number(f"{_job}.{_a}-{_b}.diff_ms", "{:.2f}")(_slope_diff_ms(_job, _a, _b))
+
+
+# §4.2 / Appendix B: GGC memory and the peak working set per struct (the EMSE text said the
+# intervals "are narrower than 0.1 KB").
+number("FrontendN.memory.max_ci_width_kb", "{:.2f}")(
+    _max_ci_width("FrontendN", ("manual_unique", "p1061", "reflect_plain", "reflect", "pfr"),
+                  ("ggc_total_mb", "os_peak_ws_mb"), 1024.0))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("sessions", nargs="+")

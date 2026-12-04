@@ -869,6 +869,42 @@
    ],
    "ci_text": "[10.01, 10.63]"
   },
+  "FrontendIdiom.p1061-manual_unique.diff_ms": {
+   "est": -0.014500000000000068,
+   "text": "-0.01",
+   "ci": [
+    -0.020710719359329707,
+    -0.010128473409596401
+   ],
+   "ci_text": "[-0.02, -0.01]"
+  },
+  "FrontendIdiom.reflect_array-p1061.diff_ms": {
+   "est": 0.6030000000000001,
+   "text": "0.60",
+   "ci": [
+    0.5987683016658468,
+    0.6174554650998847
+   ],
+   "ci_text": "[0.60, 0.62]"
+  },
+  "FrontendIdiom.reflect_plain-p1061.diff_ms": {
+   "est": 1.5150000000000001,
+   "text": "1.52",
+   "ci": [
+    1.4942041937206507,
+    1.5269599232268891
+   ],
+   "ci_text": "[1.49, 1.53]"
+  },
+  "FrontendIdiom.reflect_plain-reflect_array.diff_ms": {
+   "est": 0.9120000000000001,
+   "text": "0.91",
+   "ci": [
+    0.8878307454624734,
+    0.919989835757207
+   ],
+   "ci_text": "[0.89, 0.92]"
+  },
   "FrontendM.glaze_classic.doubling": {
    "est": 2.3055555555555554,
    "text": "2.31",
@@ -1591,6 +1627,10 @@
    ],
    "ci_text": "[0.22, 0.24]"
   },
+  "FrontendN.memory.max_ci_width_kb": {
+   "est": 0.08601599999998655,
+   "text": "0.09"
+  },
   "FrontendN.p1061.ciw11": {
    "est": 0.02196411401797722,
    "text": "2.2%"
@@ -1698,6 +1738,15 @@
    ],
    "ci_text": "[0.92, 0.94]"
   },
+  "FrontendN.p1061_visit-p1061.diff_ms": {
+   "est": 0.23700000000000004,
+   "text": "0.24",
+   "ci": [
+    0.23355041872891164,
+    0.24151401690435398
+   ],
+   "ci_text": "[0.23, 0.24]"
+  },
   "FrontendN.p1061_visit.halves": {
    "est": 1.2345679012345676,
    "text": "1.23",
@@ -1742,6 +1791,15 @@
     2.1271512215495987
    ],
    "ci_text": "[2.08, 2.13]"
+  },
+  "FrontendN.pfr-p1061_visit.diff_ms": {
+   "est": 1.2069999999999999,
+   "text": "1.21",
+   "ci": [
+    1.196376881686039,
+    1.2209048661845956
+   ],
+   "ci_text": "[1.20, 1.22]"
   },
   "FrontendN.pfr.ciw11": {
    "est": 0.014378538023591812,
@@ -2099,6 +2157,15 @@
    ],
    "ci_text": "[1.04, 1.09]"
   },
+  "FrontendN.reflect-reflect_plain.diff_ms": {
+   "est": 0.6360000000000001,
+   "text": "0.64",
+   "ci": [
+    0.6111682390703149,
+    0.6508244356299425
+   ],
+   "ci_text": "[0.61, 0.65]"
+  },
   "FrontendN.reflect.ggc_kb": {
    "est": 381.5424,
    "text": "382",
@@ -2215,6 +2282,15 @@
     1.4936696796789763
    ],
    "ci_text": "[1.47, 1.49]"
+  },
+  "FrontendN.reflect_plain-p1061.diff_ms": {
+   "est": 1.5035,
+   "text": "1.50",
+   "ci": [
+    1.483260022095128,
+    1.5090873882112295
+   ],
+   "ci_text": "[1.48, 1.51]"
   },
   "FrontendN.reflect_plain.ciw11": {
    "est": 0.014674406701557594,
@@ -2457,6 +2533,15 @@
     1.0946891849506004
    ],
    "ci_text": "[1.05, 1.09]"
+  },
+  "FrontendN.reflect_visit-reflect_plain.diff_ms": {
+   "est": 0.2925,
+   "text": "0.29",
+   "ci": [
+    0.28174702285284464,
+    0.31365325279436135
+   ],
+   "ci_text": "[0.28, 0.31]"
   },
   "FrontendN.reflect_visit.halves": {
    "est": 1.1739130434782608,
@@ -3647,6 +3732,10 @@
    ],
    "ci_text": "[0.20, 0.23]"
   },
+  "OverloadN.flat_adl_adltemplate.max_rel_spread": {
+   "est": 0.04999999999999977,
+   "text": "5.0%"
+  },
   "OverloadN.ovl_adl.doubling": {
    "est": 3.5249999999999995,
    "text": "3.5",
@@ -3673,6 +3762,25 @@
     6.032025585883104
    ],
    "ci_text": "[5.72, 6.03]"
+  },
+  "OverloadN.ovl_adl/ovl_unique.ratio250": {
+   "est": 2.166666666666666,
+   "text": "2.17",
+   "ci": [
+    1.943013474768669,
+    2.3406386082105426
+   ],
+   "ci_text": "[1.94, 2.34]",
+   "warning": "denominator or numerator under 10 timer steps"
+  },
+  "OverloadN.ovl_adl/ovl_unique.ratio500": {
+   "est": 3.3333333333333335,
+   "text": "3.33",
+   "ci": [
+    3.218201872442245,
+    3.635891867980292
+   ],
+   "ci_text": "[3.22, 3.64]"
   },
   "OverloadN.ovl_adl_per_ns.doubling": {
    "est": 2.0833333333333335,
@@ -3701,6 +3809,25 @@
    ],
    "ci_text": "[0.99, 1.09]"
   },
+  "OverloadN.ovl_adl_per_ns/ovl_unique.ratio250": {
+   "est": 1.0,
+   "text": "1.00",
+   "ci": [
+    0.8499256615799556,
+    1.119403046317623
+   ],
+   "ci_text": "[0.85, 1.12]",
+   "warning": "denominator or numerator under 10 timer steps"
+  },
+  "OverloadN.ovl_adl_per_ns/ovl_unique.ratio500": {
+   "est": 1.0,
+   "text": "1.00",
+   "ci": [
+    0.9732823860279475,
+    1.1142044612344881
+   ],
+   "ci_text": "[0.97, 1.11]"
+  },
   "OverloadN.ovl_adl_template.doubling": {
    "est": 3.523809523809524,
    "text": "3.5",
@@ -3728,6 +3855,25 @@
    ],
    "ci_text": "[6.02, 6.36]"
   },
+  "OverloadN.ovl_adl_template/ovl_unique.ratio250": {
+   "est": 2.3333333333333326,
+   "text": "2.33",
+   "ci": [
+    2.0191579266721824,
+    2.4580491780260023
+   ],
+   "ci_text": "[2.02, 2.46]",
+   "warning": "denominator or numerator under 10 timer steps"
+  },
+  "OverloadN.ovl_adl_template/ovl_unique.ratio500": {
+   "est": 3.4999999999999996,
+   "text": "3.50",
+   "ci": [
+    3.3523753847900473,
+    3.7775971332145772
+   ],
+   "ci_text": "[3.35, 3.78]"
+  },
   "OverloadN.ovl_archive.doubling": {
    "est": 3.5999999999999996,
    "text": "3.6",
@@ -3754,6 +3900,25 @@
     7.733392844029424
    ],
    "ci_text": "[7.30, 7.73]"
+  },
+  "OverloadN.ovl_archive/ovl_unique.ratio250": {
+   "est": 2.6666666666666665,
+   "text": "2.67",
+   "ci": [
+    2.29385067043462,
+    2.7881184955272698
+   ],
+   "ci_text": "[2.29, 2.79]",
+   "warning": "denominator or numerator under 10 timer steps"
+  },
+  "OverloadN.ovl_archive/ovl_unique.ratio500": {
+   "est": 4.166666666666667,
+   "text": "4.17",
+   "ci": [
+    3.9722177187603083,
+    4.470834457744821
+   ],
+   "ci_text": "[3.97, 4.47]"
   },
   "OverloadN.ovl_constrained.doubling": {
    "est": 3.976,
@@ -3818,6 +3983,25 @@
    ],
    "ci_text": "[20.14, 21.24]"
   },
+  "OverloadN.ovl_constrained/ovl_unique.ratio250": {
+   "est": 5.499999999999999,
+   "text": "5.50",
+   "ci": [
+    4.869083313768175,
+    5.856466826712758
+   ],
+   "ci_text": "[4.87, 5.86]",
+   "warning": "denominator or numerator under 10 timer steps"
+  },
+  "OverloadN.ovl_constrained/ovl_unique.ratio500": {
+   "est": 10.416666666666668,
+   "text": "10.42",
+   "ci": [
+    9.94619656986385,
+    11.21429614800226
+   ],
+   "ci_text": "[9.95, 11.21]"
+  },
   "OverloadN.ovl_flat.doubling": {
    "est": 3.55,
    "text": "3.5",
@@ -3881,6 +4065,25 @@
    ],
    "ci_text": "[5.77, 6.09]"
   },
+  "OverloadN.ovl_flat/ovl_unique.ratio250": {
+   "est": 2.166666666666666,
+   "text": "2.17",
+   "ci": [
+    1.8993725084985236,
+    2.340073795670983
+   ],
+   "ci_text": "[1.90, 2.34]",
+   "warning": "denominator or numerator under 10 timer steps"
+  },
+  "OverloadN.ovl_flat/ovl_unique.ratio500": {
+   "est": 3.3333333333333335,
+   "text": "3.33",
+   "ci": [
+    3.2283312207928736,
+    3.666624382902093
+   ],
+   "ci_text": "[3.23, 3.67]"
+  },
   "OverloadN.ovl_hidden_friend.doubling": {
    "est": 2.2307692307692313,
    "text": "2.2",
@@ -3917,6 +4120,25 @@
    ],
    "ci_text": "[1.16, 1.27]"
   },
+  "OverloadN.ovl_hidden_friend/ovl_unique.ratio250": {
+   "est": 1.0,
+   "text": "1.00",
+   "ci": [
+    0.8545603577981057,
+    1.1366364357982592
+   ],
+   "ci_text": "[0.85, 1.14]",
+   "warning": "denominator or numerator under 10 timer steps"
+  },
+  "OverloadN.ovl_hidden_friend/ovl_unique.ratio500": {
+   "est": 1.083333333333333,
+   "text": "1.08",
+   "ci": [
+    1.0286808002780348,
+    1.206381731973968
+   ],
+   "ci_text": "[1.03, 1.21]"
+  },
   "OverloadN.ovl_member.doubling": {
    "est": 2.0,
    "text": "2.0",
@@ -3944,6 +4166,25 @@
    ],
    "ci_text": "[1.03, 1.12]"
   },
+  "OverloadN.ovl_member/ovl_unique.ratio250": {
+   "est": 1.1666666666666667,
+   "text": "1.17",
+   "ci": [
+    0.9145442587054994,
+    1.1945659233623738
+   ],
+   "ci_text": "[0.91, 1.19]",
+   "warning": "denominator or numerator under 10 timer steps"
+  },
+  "OverloadN.ovl_member/ovl_unique.ratio500": {
+   "est": 1.0833333333333335,
+   "text": "1.08",
+   "ci": [
+    1.010636871865397,
+    1.186363719183234
+   ],
+   "ci_text": "[1.01, 1.19]"
+  },
   "OverloadN.ovl_specialization.doubling": {
    "est": 2.166666666666667,
    "text": "2.2",
@@ -3970,6 +4211,25 @@
     1.1226021387449074
    ],
    "ci_text": "[1.04, 1.12]"
+  },
+  "OverloadN.ovl_specialization/ovl_unique.ratio250": {
+   "est": 1.0,
+   "text": "1.00",
+   "ci": [
+    0.8970513917872373,
+    1.1531154722650139
+   ],
+   "ci_text": "[0.90, 1.15]",
+   "warning": "denominator or numerator under 10 timer steps"
+  },
+  "OverloadN.ovl_specialization/ovl_unique.ratio500": {
+   "est": 1.0,
+   "text": "1.00",
+   "ci": [
+    0.9750333193699314,
+    1.1587374974883817
+   ],
+   "ci_text": "[0.98, 1.16]"
   },
   "OverloadN.ovl_unique.doubling": {
    "est": 2.0,

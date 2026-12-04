@@ -226,7 +226,7 @@ overload-resolution timer, s), `runs_total_s` and `runs_overload_s` (the three r
 
 ## `Data/PaperNumbers.json`
 
-`{"sessions": ["S1", "S2", "S3"], "numbers": {key: entry}}` (753 entries in this version),
+`{"sessions": ["S1", "S2", "S3"], "numbers": {key: entry}}` (782 entries in this version; 753 in version 1.0.0),
 written by
 `python papernumbers.py ../Data/Sessions/S1 ../Data/Sessions/S2 ../Data/Sessions/S3`
 (it also reads `Data/PfrProbe.json`). In `Paper.md` a number is written

@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import pathlib
 import sys
+import textwrap
 
 import matplotlib
 matplotlib.use("Agg")
@@ -32,16 +33,27 @@ FAMILY_COLOR = {
 }
 FAMILY_LABEL = {"native": "P2996 (ours)", "p1061": "P1061 (ours)", "library": "library",
                 "hand-written": "hand-written", "macro": "X-macro"}
+# Marker shape repeats the family, so the figures do not rely on colour alone.
+FAMILY_MARKER = {"native": "o", "p1061": "s", "library": "^", "hand-written": "D", "macro": "v"}
 INK, INK2, GRID, AXIS, GRAY = "#0b0b0b", "#52514e", "#e1e0d9", "#c3c2b7", "#898781"
 
+# Journal version (2026-11-24; data and plotted values unchanged). Springer's artwork rules
+# for EMSE: lettering in Helvetica or Arial at 8-12 pt at final size, no titles inside
+# illustrations, figure parts denoted (a), (b), patterns in addition to colours. Every figure
+# is drawn exactly at the sn-jnl text width (372 pt) with no tight bounding box, so LaTeX
+# includes it at 100% and the lettering prints at 8.5-9 pt; heights stay at or below 450 pt
+# (text height 553 pt, room for the caption). Panels carry only their letter.
+WIDTH = 372 / 72
+SMALL = 8.5
 plt.rcParams.update({
-    "font.family": "sans-serif", "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8,
-    "legend.fontsize": 7, "xtick.labelsize": 7, "ytick.labelsize": 7,
+    "font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "Helvetica", "DejaVu Sans"],
+    "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9,
+    "legend.fontsize": SMALL, "xtick.labelsize": SMALL, "ytick.labelsize": SMALL,
     "axes.edgecolor": AXIS, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2,
     "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
     "grid.linewidth": 0.5, "grid.linestyle": "-", "lines.linewidth": 1.5, "pdf.fonttype": 42,
     "figure.facecolor": "#ffffff", "axes.facecolor": "#ffffff", "legend.frameon": False,
-    "savefig.bbox": "tight", "savefig.pad_inches": 0.05,
+    "savefig.bbox": "standard",
 })
 UNIT = {"N": "struct", "M": "field", "K": "candidate", "C": "call site"}
 # Labels that the final data made inaccurate; arms.py (measured code) stays as it was.
@@ -81,16 +93,21 @@ def _end_labels(ax, items, gap=0.07):
     right = offset_copy(ax.transData, fig=ax.figure, x=10, y=0, units="points")
     for (x, y0, text, colour), y in zip(items, ys):
         ax.annotate(text, xy=(x, y0), xytext=(x, y - shift), textcoords=right, va="center",
-                    fontsize=7, color=INK2, annotation_clip=False,
+                    fontsize=SMALL, color=INK2, annotation_clip=False,
                     arrowprops={"arrowstyle": "-", "color": colour, "linewidth": 0.8,
                                 "relpos": (0, 0.5), "shrinkA": 1, "shrinkB": 1})
 
 
-def _family_legend(fig, families, y=-0.02):
+def _family_legend(fig, families) -> float:
+    """One legend row along the bottom edge of the figure; returns the fraction of the
+    figure height it takes (the bottom of the rect given to tight_layout)."""
     fams = sorted(set(families), key=list(FAMILY_COLOR).index)
-    handles = [plt.Line2D([], [], marker="o", linestyle="", color=FAMILY_COLOR[f]) for f in fams]
-    fig.legend(handles, [FAMILY_LABEL[f] for f in fams], loc="lower center", ncol=len(fams),
-               bbox_to_anchor=(0.5, y))
+    handles = [plt.Line2D([], [], marker=FAMILY_MARKER[f], linestyle="", color=FAMILY_COLOR[f])
+               for f in fams]
+    leg = fig.legend(handles, [FAMILY_LABEL[f] for f in fams], loc="lower center", ncol=len(fams),
+                     bbox_to_anchor=(0.5, 0.0), columnspacing=1.2, handletextpad=0.3, borderaxespad=0.2)
+    height = leg.get_window_extent(fig.canvas.get_renderer()).height / fig.dpi
+    return height / fig.get_figheight() + 0.01
 
 
 def _per_struct_at_top(an: stats.Analysis, arm: str) -> dict:
@@ -116,23 +133,31 @@ def _ladder(ax, an: stats.Analysis, arm_names, title, mode_word="front-end", sta
     rows.sort()
     y = np.arange(len(rows))
     for yi, (est, (lo, hi), a) in zip(y, rows):
-        col = FAMILY_COLOR[arms.get(a).family]
-        ax.errorbar(est, yi, xerr=[[est - lo], [hi - est]], fmt="o", color=col, ecolor=col,
+        fam = arms.get(a).family
+        col = FAMILY_COLOR[fam]
+        ax.errorbar(est, yi, xerr=[[est - lo], [hi - est]], fmt=FAMILY_MARKER[fam], color=col, ecolor=col,
                     elinewidth=1.0, capsize=2, markersize=4, zorder=3)
         ax.annotate(f"{est:.2f}" if stat == "slope" else f"{est:.3g}", (hi, yi), xytext=(5, 0),
-                    textcoords="offset points", va="center", fontsize=6.5, color=INK2)
-    ax.set_yticks(y, [_label(a) for _, _, a in rows])
+                    textcoords="offset points", va="center", fontsize=SMALL, color=INK2)
+    # Long arm names wrap onto two lines so the figure fits the text width at 8.5 pt.
+    ax.set_yticks(y, [textwrap.fill(_label(a), 30, break_on_hyphens=False) for _, _, a in rows])
     ax.set_xscale("log")
     # Room below the lowest whisker, so that a labelled tick sits under the cheapest arm.
-    ax.set_xlim(left=min(lo for _, (lo, _), _ in rows) / 1.15)
-    ax.xaxis.set_major_locator(matplotlib.ticker.LogLocator(base=10, subs=(1.0, 2.0, 3.0, 5.0, 7.0)))
+    left = min(lo for _, (lo, _), _ in rows) / 1.15
+    ax.set_xlim(left=left)
+    # Over about two decades 3 and 7 would crowd their neighbours at the text width.
+    decades = np.log10(max(hi for _, (_, hi), _ in rows) / left)
+    subs = (1.0, 2.0, 5.0) if decades > 1.5 else (1.0, 2.0, 3.0, 5.0, 7.0)
+    ax.xaxis.set_major_locator(matplotlib.ticker.LogLocator(base=10, subs=subs))
     ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
     ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.grid(axis="y", visible=False)
-    what = (f"{mode_word} cost per {UNIT[an.jd.dim]}" if stat == "slope" else
-            f"{mode_word} marginal cost per {UNIT[an.jd.dim]} at N = {int(an.jd.xs[-1]):,}")
-    ax.set_xlabel(f"{what} (ms, log; 95% CI)")
-    ax.set_title(title, loc="left", color=INK)
+    # The longer -O2 label takes two lines, so it fits under the axis at the text width.
+    what = (f"{mode_word} cost per {UNIT[an.jd.dim]} " if stat == "slope" else
+            f"{mode_word} marginal cost per {UNIT[an.jd.dim]}\nat N = {int(an.jd.xs[-1]):,} ")
+    ax.set_xlabel(f"{what}(ms, log; 95% CI)")
+    if title:
+        ax.set_title(title, loc="left", color=INK)
     return [arms.get(a).family for _, _, a in rows]
 
 
@@ -142,13 +167,11 @@ NONLINEAR_N = ("manual", "xmacro", "pfr_classic")
 
 def figure_ladder(an: dict, out: pathlib.Path):
     light = [a for a in an["FrontendN"].jd.arms if a not in NONLINEAR_N]
-    fig, axes = plt.subplots(2, 1, figsize=(6.0, 6.2), gridspec_kw={"height_ratios": [1.4, 1]})
-    fams = _ladder(axes[0], an["FrontendN"], light,
-                   "(a) light mechanisms that pass the linearity check, N up to 4,000")
-    fams += _ladder(axes[1], an["FrontendHeavy"], an["FrontendHeavy"].jd.arms,
-                    "(b) library backends with reference arms, N up to 200")
-    _family_legend(fig, fams)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig, axes = plt.subplots(2, 1, figsize=(WIDTH, 6.0), gridspec_kw={"height_ratios": [1.4, 1]})
+    fams = _ladder(axes[0], an["FrontendN"], light, "(a)")
+    fams += _ladder(axes[1], an["FrontendHeavy"], an["FrontendHeavy"].jd.arms, "(b)")
+    # right: room for the value labels
+    fig.tight_layout(rect=(0, _family_legend(fig, fams), 0.93, 1), h_pad=1.0)
     fig.savefig(out / "FigureLadder.pdf")
     plt.close(fig)
 
@@ -166,24 +189,28 @@ def _ratio_row(an: dict, job: str, old: str, new: str) -> dict:
 
 
 def figure_backends(an: dict, out: pathlib.Path):
-    fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.6), gridspec_kw={"width_ratios": [1, 1.15, 0.95]})
+    # Two rows at the text width: (a) across the top, (b) and (c) below.
+    fig = plt.figure(figsize=(WIDTH, 4.9))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.15], width_ratios=[1.25, 1])
+    axes = [fig.add_subplot(gs[0, :]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])]
     col = FAMILY_COLOR["library"]
     ax = axes[0]
     for i, (lib, job, old, new, _) in enumerate(AB):
         r = _ratio_row(an, job, old, new)
-        ax.errorbar(r["est"], i, xerr=[[r["est"] - r["ci"][0]], [r["ci"][1] - r["est"]]], fmt="o",
+        ax.errorbar(r["est"], i, xerr=[[r["est"] - r["ci"][0]], [r["ci"][1] - r["est"]]],
+                    fmt=FAMILY_MARKER["library"],
                     color=col, ecolor=col, elinewidth=1.0, capsize=2, markersize=5)
         # The same rounding as the paper's Table 2 (a point ratio to one decimal).
         text = f"{r['est']:.1f}×" if old == "pfr_classic" else f"{r['est']:.2f}×"
         ax.annotate(text, (r["ci"][1], i), xytext=(5, 0), textcoords="offset points",
-                    va="center", fontsize=6.5, color=INK2)
+                    va="center", fontsize=SMALL, color=INK2)
     ax.axvline(1.0, color=AXIS, linewidth=0.8, zorder=0)
     ax.set_xlim(left=0.8)
     ax.set_xticks([1, 2, 3, 4])
     ax.set_yticks(range(len(AB)), [f"{lib}{f' (N = {PFR_AT_N})' if old == 'pfr_classic' else ''}\n"
                                    "previous / C++26 path" for lib, _, old, *_ in AB])
     ax.set_xlabel("per-struct cost ratio (95% CI; 1 = no change)")
-    ax.set_title("(a) same-source A/Bs, M = 16", loc="left", color=INK)
+    ax.set_title("(a)", loc="left", color=INK)
     ax.grid(axis="y", visible=False)
 
     ax, m_an = axes[1], an["FrontendM"]
@@ -194,7 +221,7 @@ def figure_backends(an: dict, out: pathlib.Path):
             continue
         rs = [m_an.point_ratio(old, new, m) for m in ms]
         est = [r["est"] for r in rs]
-        ax.plot(ms, est, color=col, linestyle=style, marker="o", markersize=3.5)
+        ax.plot(ms, est, color=col, linestyle=style, marker=FAMILY_MARKER["library"], markersize=3.5)
         ax.fill_between(ms, [r["ci"][0] for r in rs], [r["ci"][1] for r in rs], color=col, alpha=0.12,
                         linewidth=0)
         ends.append((ms[-1], est[-1], lib, col))
@@ -204,20 +231,21 @@ def figure_backends(an: dict, out: pathlib.Path):
     _end_labels(ax, ends)
     ax.set_xlabel(f"fields per struct M (N = {int(m_an.jd.cells[0]['n'])})")
     ax.set_ylabel("marginal cost ratio,\nprevious / C++26 path")
-    ax.set_title("(b) the ratio as fields grow", loc="left", color=INK)
+    ax.set_title("(b)", loc="left", color=INK)
 
     ax, n_an = axes[2], an["FrontendN"]
     ns = [n for n in n_an.jd.xs if n > 0]
     rs = [n_an.point_ratio("pfr_classic", "pfr", n) for n in ns]
-    ax.plot(ns, [r["est"] for r in rs], color=col, linestyle="-", marker="o", markersize=3.5)
+    ax.plot(ns, [r["est"] for r in rs], color=col, linestyle="-", marker=FAMILY_MARKER["library"],
+            markersize=3.5)
     ax.fill_between(ns, [r["ci"][0] for r in rs], [r["ci"][1] for r in rs], color=col, alpha=0.12,
                     linewidth=0)
     ax.set_xscale("log", base=2)
-    ax.set_xticks(ns, [f"{int(n):,}" for n in ns])
+    ax.set_xticks(ns, [f"{int(n):,}" for n in ns], rotation=45, ha="right")
     ax.set_ylim(bottom=0)
     ax.set_xlabel("structs N (M = 16)")
     ax.set_ylabel("marginal cost ratio,\nC++17 / C++26 path")
-    ax.set_title("(c) Boost.PFR as types grow", loc="left", color=INK)
+    ax.set_title("(c)", loc="left", color=INK)
     fig.tight_layout()
     fig.savefig(out / "FigureBackends.pdf")
     plt.close(fig)
@@ -239,7 +267,8 @@ def _marginals(a: stats.Analysis, arm: str) -> np.ndarray:
 
 
 def figure_overload(an: dict, out: pathlib.Path):
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9))
+    # Two rows at the text width; the right margin holds the end labels.
+    fig, axes = plt.subplots(2, 1, figsize=(WIDTH, 5.6))
     ax, a = axes[0], an["OverloadN"]
     top, half = a.jd.xs[-1], a.jd.xs[-1] / 2
     # Idioms whose marginal cost at least triples per doubling of N are drawn in colour.
@@ -266,7 +295,7 @@ def figure_overload(an: dict, out: pathlib.Path):
     _end_labels(ax, ends)
     ax.set_xlabel("types N (K = C = N, 16 fields)")
     ax.set_ylabel("marginal front-end time (s)")
-    ax.set_title("(a) per-type serializer idioms", loc="left", color=INK)
+    ax.set_title("(a)", loc="left", color=INK)
 
     ax, c = axes[1], an["OverloadC"]
     ends = []
@@ -279,33 +308,31 @@ def figure_overload(an: dict, out: pathlib.Path):
     _end_labels(ax, ends)
     ax.set_xlabel(f"call sites C (K = {int(c.jd.cells[0]['k']):,} candidates)")
     ax.set_ylabel("time over C = 0 (s)")
-    ax.set_title("(b) time added by call sites at a fixed overload set", loc="left", color=INK)
-    fig.tight_layout()
+    ax.set_title("(b)", loc="left", color=INK)
+    # Fixed margins: the right 44% of the width holds the end labels.
+    fig.subplots_adjust(left=0.13, right=0.56, top=0.96, bottom=0.09, hspace=0.45)
     fig.savefig(out / "FigureOverload.pdf")
     plt.close(fig)
 
 
 def figure_idiom(an: dict, out: pathlib.Path):
     """Session S3: four native formulations of the same member query, with references."""
-    fig, ax = plt.subplots(figsize=(6.0, 2.9))
-    fams = _ladder(ax, an["FrontendIdiom"], an["FrontendIdiom"].jd.arms,
-                   "native formulations and references, N up to 4,000 (session S3)")
-    _family_legend(fig, fams, y=-0.06)
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.0))
+    fams = _ladder(ax, an["FrontendIdiom"], an["FrontendIdiom"].jd.arms, None)
+    fig.tight_layout(rect=(0, _family_legend(fig, fams), 0.95, 1))
     fig.savefig(out / "FigureIdiom.pdf")
     plt.close(fig)
 
 
 def figure_full(an: dict, out: pathlib.Path):
-    fig, axes = plt.subplots(2, 1, figsize=(6.0, 5.4), gridspec_kw={"height_ratios": [1.4, 1]})
+    fig, axes = plt.subplots(2, 1, figsize=(WIDTH, 6.2), gridspec_kw={"height_ratios": [1.4, 1]})
     # §4.5 reports -O2 costs as marginal costs at the largest N, not slopes: several -O2
     # curves bend (the inliner's budgets are per translation unit).
     light = [a for a in an["FullN"].jd.arms if not a.endswith("_split") and a != "manual"]
-    fams = _ladder(axes[0], an["FullN"], light, "(a) light mechanisms at -O2", "-O2", stat="top")
-    fams += _ladder(axes[1], an["FullHeavy"], an["FullHeavy"].jd.arms,
-                    "(b) library backends at -O2", "-O2", stat="top")
-    _family_legend(fig, fams)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fams = _ladder(axes[0], an["FullN"], light, "(a)", "-O2", stat="top")
+    fams += _ladder(axes[1], an["FullHeavy"], an["FullHeavy"].jd.arms, "(b)", "-O2", stat="top")
+    # right: room for the value labels
+    fig.tight_layout(rect=(0, _family_legend(fig, fams), 0.93, 1), h_pad=1.0)
     fig.savefig(out / "FigureFull.pdf")
     plt.close(fig)
 

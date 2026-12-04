@@ -1,13 +1,28 @@
 # CPP26FieldEnumerationCompileCostArtifact
 
 Paper: [arXiv:2611.30250](https://arxiv.org/abs/2611.30250) · Archive (this version):
-[doi:10.5281/zenodo.24443567](https://doi.org/10.5281/zenodo.24443567)
+[doi:10.5281/zenodo.24829875](https://doi.org/10.5281/zenodo.24829875) · all versions:
+[doi:10.5281/zenodo.24443566](https://doi.org/10.5281/zenodo.24443566)
 
 The artifact of the paper *What Field Enumeration Costs to Compile in C++26: Native
 Reflection, Structured-Binding Packs, Reflection Libraries and Hand-Written Serializers on
 GCC 16* (Denys Kachalenko, 2026): the generator, the measurement harness, the raw data of
 three measurement sessions, the analysis that turns them into every number and figure of
 the paper, and the paper sources.
+
+## Versions
+
+- **1.1.0** (2026-12-04): for the journal version of the paper, "Decomposing the
+  Compile-Time Cost of C++26 Static Reflection: A Controlled Study of Field Enumeration on
+  GCC 16". `Harness/papernumbers.py` adds 29 number keys (the per-struct cost in ms that
+  each single-factor contrast adds, the widest interval of the per-struct memory slopes, how
+  closely three overload idioms overlap in Figure 4, and the overload-set ratios at N = 250
+  and 500), 13 of which the journal version cites, and `Data/PaperNumbers.json` is regenerated: 782
+  numbers, the 753 of 1.0.0 unchanged. `Harness/figures.py` draws the
+  journal layout of the five figures (the same values). The raw data, `Paper.md`, `Latex/`
+  and the archived `Figures/` are unchanged: they are the preprint, arXiv:2611.30250v1.
+- **1.0.0** (2026-11-22): the version of the preprint,
+  [doi:10.5281/zenodo.24443567](https://doi.org/10.5281/zenodo.24443567).
 
 ## Results in one paragraph
 
@@ -101,8 +116,9 @@ python figures.py ../Data/Sessions/S1 ../Data/Sessions/S3
   endings differ). It takes under a minute.
 - `paperlint.py` checks every tagged number in `Paper.md` against that file. It should
   report `0 problem(s)` and `0 ⟦review⟧ marker(s)`.
-- `figures.py` redraws `Figures/`; the PDFs differ from the archived ones only in their
-  `CreationDate` metadata.
+- `figures.py` redraws `Figures/` in the layout of the journal version (since 1.1.0); the
+  archived PDFs are the preprint's layout with the same plotted values. The redrawn PDFs
+  differ from the journal version's figure files only in their `CreationDate` metadata.
 
 Optionally, `python tolatex.py` regenerates `Latex/Paper.tex` (and copies the figures to
 `Latex/Figures/`), and the PDF builds with `acmart` (pdfLaTeX and BibTeX, tested with
@@ -178,8 +194,8 @@ Please cite the paper, and the archive for the code and data:
 > on GCC 16. arXiv:2611.30250. https://arxiv.org/abs/2611.30250
 >
 > Denys Kachalenko. 2026. Artifact of "What Field Enumeration Costs to Compile in C++26"
-> (version 1.0.0). Zenodo.
-> https://doi.org/10.5281/zenodo.24443567
+> (version 1.1.0). Zenodo.
+> https://doi.org/10.5281/zenodo.24829875
 
 [`CITATION.cff`](CITATION.cff) holds the same in machine-readable form.
 
